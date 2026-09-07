@@ -1,9 +1,23 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: minio-medas-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  # storageClassName laissé vide -> StorageClass par défaut du SSPCloud
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: minio-medas-usid0f
 spec:
   replicas: 1
+  strategy:
+    type: Recreate          # RWO : l'ancien pod libère le PVC avant que le nouveau l'attache
   selector:
     matchLabels:
       app: minio-medas-usid0f
@@ -34,7 +48,8 @@ spec:
               mountPath: /data
       volumes:
         - name: data
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: minio-medas-data
 ---
 apiVersion: v1
 kind: Service
