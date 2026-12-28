@@ -12,20 +12,20 @@ spec:
       restartPolicy: Never
       containers:
         - name: reporting
-          image: surybang/medas-financial-reporting:1.0.0
+          image: surybang/medas-financial-reporting:1.1.0
           command: ["uv", "run", "reporting"]
           env:
             - name: AWS_S3_ENDPOINT
-              value: "http://minio-medas-usid0f:9000"
+              value: "minio.lab.sspcloud.fr"
             - name: S3_BUCKET
-              value: "medas"
+              value: "fabienhos"
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
-                  name: minio-credentials
+                  name: s3-credentials
                   key: access-key
             - name: AWS_SECRET_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
-                  name: minio-credentials
+                  name: s3-credentials
                   key: secret-key

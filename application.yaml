@@ -13,4 +13,5 @@ spec:
     namespace: user-fabienhos     # votre namespace, de la forme user-<username>
   syncPolicy:
     automated:
-      selfHeal: true
+      selfHeal: true    # remet le cluster dans l'état de Git en cas de modification manuelle
+      prune: true       # supprime du cluster ce qui a été supprimé de Git
