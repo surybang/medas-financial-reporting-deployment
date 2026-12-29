@@ -12,7 +12,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: reporting
-          image: surybang/medas-financial-reporting:1.1.1
+          image: surybang/medas-financial-reporting:1.1.2
           command: ["uv", "run", "reporting"]
           env:
             - name: AWS_S3_ENDPOINT
