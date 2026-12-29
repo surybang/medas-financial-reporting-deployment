@@ -7,6 +7,7 @@ metadata:
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 2
+  activeDeadlineSeconds: 600   # au-delà de 10 minutes, le Job échoue au lieu de bloquer la synchronisation
   template:
     spec:
       restartPolicy: Never

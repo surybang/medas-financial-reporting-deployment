@@ -15,21 +15,22 @@ Les données vivent sur le stockage S3 de SSP Cloud, dans `fabienhos/MEDAS-Finan
 
 ## Déployer depuis un namespace vide
 
-### 1. Créer le compte de service S3 (une seule fois)
+### 1. Créer le compte de service S3
 
 Depuis un service VS Code récent (ses identifiants temporaires doivent être valides), à la racine de ce dépôt :
 
 ```bash
-export SA_SECRET_KEY=$(gpg --gen-random --armor 1 16)
+export S3_BUCKET=<username>
+export MEDAS_REPORTING_SA_SECRET_KEY=$(gpg --gen-random --armor 1 16)
 uv run --no-project --with minio python s3/create_service_account.py
 ```
 
-Le script crée le compte de service `sa-medas-reporting` avec les droits de `s3/policy.json`, puis se reconnecte avec ce compte pour lister `fabienhos/MEDAS-FinancialReporting/`. Le client `mc` n'est plus distribué par MinIO : le script utilise le package Python `minio`, qui appelle la même API d'administration.
+Le script crée le compte de service `sa-medas-<username>` (le nom d'un compte de service est unique sur toute la plateforme) avec les droits de `s3/policy.json`, puis se reconnecte avec ce compte pour lister `<username>/MEDAS-FinancialReporting/`.
 
 La clé secrète n'est affichée nulle part et ne peut pas être relue : rangez-la immédiatement dans **Mes secrets** (Vault) sur Onyxia, dans un secret `medas-reporting` contenant :
 
-- `MEDAS_SA_ACCESS_KEY=sa-medas-reporting`
-- `MEDAS_SA_SECRET_KEY=<valeur de $SA_SECRET_KEY>`
+- `MEDAS_REPORTING_SA_ACCESS_KEY=sa-medas-<username>`
+- `MEDAS_REPORTING_SA_SECRET_KEY=<valeur de $SA_SECRET_KEY>`
 
 En sélectionnant ce secret dans l'onglet Vault au lancement d'un VS Code, les deux variables sont disponibles dans le terminal.
 
@@ -39,14 +40,14 @@ C'est la seule ressource qui n'est pas dans Git :
 
 ```bash
 kubectl create secret generic s3-credentials \
-  --from-literal=access-key="$MEDAS_SA_ACCESS_KEY" \
-  --from-literal=secret-key="$MEDAS_SA_SECRET_KEY"
+  --from-literal=access-key="$MEDAS_REPORTING_SA_ACCESS_KEY" \
+  --from-literal=secret-key="$MEDAS_REPORTING_SA_SECRET_KEY"
 ```
 
 ### 3. Lancer ArgoCD et l'application
 
 1. Lancer le service ArgoCD depuis le catalogue Onyxia.
-2. Appliquer l'`Application` : `kubectl apply -f application.yaml`.
+2. Appliquer l'`Application` : `kubectl apply -f application.yaml`. Ne pas passer par le formulaire **New App** : rempli champ par champ, il crée l'application en synchronisation manuelle.
 
 ArgoCD crée le Deployment, le Service et l'Ingress, puis lance le Job de reporting une fois l'app prête.
 

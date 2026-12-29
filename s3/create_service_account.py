@@ -1,10 +1,9 @@
 """Crée le compte de service S3 de l'application et vérifie ses droits.
 
-on passe par le package Python `minio`, qui appelle l'API d'administration.
+Usage, depuis un service VS Code SSP Cloud (droit d'admin)
 
-Usage, depuis un service VS Code SSP Cloud :
-
-    export SA_SECRET_KEY=$(gpg --gen-random --armor 1 16)
+    export S3_BUCKET=<username>
+    export SA_MEDAS_SA_SECRET_KEY=$(gpg --gen-random --armor 1 16)
     uv run --no-project --with minio python s3/create_service_account.py
 """
 
@@ -14,11 +13,15 @@ from pathlib import Path
 from minio import Minio, MinioAdmin
 from minio.credentials import StaticProvider
 
-ACCESS_KEY = os.environ.get("SA_ACCESS_KEY", "sa-medas-reporting")
-SECRET_KEY = os.environ["SA_SECRET_KEY"]
-BUCKET = os.environ.get("S3_BUCKET", "fabienhos")
+BUCKET = os.environ["S3_BUCKET"]
+SECRET_KEY = os.environ["MEDAS_REPORTING_SA_SECRET_KEY"]
+# Le nom d'un compte de service est unique sur toute la plateforme
+ACCESS_KEY = os.environ.get("MEDAS_REPORTING_SA_ACCESS_KEY", f"sa-medas-{BUCKET}")
 PREFIX = "MEDAS-FinancialReporting/"
 POLICY = Path(__file__).parent / "policy.json"
+
+if f"arn:aws:s3:::{BUCKET}" not in POLICY.read_text():
+    raise SystemExit(f"policy.json ne mentionne pas le bucket {BUCKET} : corrigez-le")
 
 endpoint = os.environ["AWS_S3_ENDPOINT"].removeprefix("https://")
 
