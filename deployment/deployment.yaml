@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: medas-financial-reporting
-          image: surybang/medas-financial-reporting:1.1.0
+          image: surybang/medas-financial-reporting:1.1.1
           ports:
             - containerPort: 8501
           env:
